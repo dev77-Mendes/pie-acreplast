@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIE Digital NR-10 | Prontuário Elétrico Web</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root{
+      --azul:#061a3a; --azul2:#0b2d63; --laranja:#ff7a00; --laranja2:#ff9a3d;
+      --branco:#ffffff; --cinza:#eef3f8; --texto:#172033; --muted:#6b7280;
+      --verde:#16a34a; --amarelo:#f59e0b; --vermelho:#dc2626; --borda:#dbe3ef;
+      --shadow:0 18px 45px rgba(6,26,58,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(135deg,#f6f9fc,#eef4fb);color:var(--texto)}
+    button,input,select,textarea{font-family:inherit}
+    .app{min-height:100vh;display:grid;grid-template-columns:290px 1fr}
+    aside{background:linear-gradient(180deg,var(--azul),#031025);color:#fff;padding:22px;position:sticky;top:0;height:100vh;overflow:auto}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+    .logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,var(--laranja),#ffc079);display:grid;place-items:center;font-weight:900;color:var(--azul);box-shadow:0 8px 25px rgba(255,122,0,.28)}
+    .brand h1{font-size:18px;margin:0;line-height:1.15}.brand small{color:#cbd5e1}
+    nav button{width:100%;border:0;background:transparent;color:#dce7f7;padding:12px 14px;text-align:left;border-radius:14px;margin:4px 0;cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center}
+    nav button:hover,nav button.active{background:rgba(255,255,255,.11);color:#fff}
+    .side-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:14px;margin-top:20px;color:#dce7f7;font-size:13px}
+    main{padding:24px;overflow:hidden}
+    header{background:#fff;border:1px solid var(--borda);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+    header h2{margin:0;color:var(--azul);font-size:24px} header p{margin:4px 0 0;color:var(--muted)}
+    .userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill{background:#edf4ff;color:var(--azul2);padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;border:1px solid #d9e7fb}
+    .grid{display:grid;gap:16px}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:#fff;border:1px solid var(--borda);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+    .kpi{position:relative;overflow:hidden}.kpi strong{font-size:30px;color:var(--azul);display:block}.kpi span{color:var(--muted);font-size:13px}.kpi:after{content:"";position:absolute;right:-30px;bottom:-30px;width:95px;height:95px;background:rgba(255,122,0,.12);border-radius:50%}
+    .section{display:none}.section.active{display:block}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.section-title h3{margin:0;color:var(--azul);font-size:20px}
+    form{display:grid;gap:12px}.form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    label{font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.04em} input,select,textarea{width:100%;border:1px solid var(--borda);background:#fff;border-radius:14px;padding:12px;outline:none}textarea{min-height:92px;resize:vertical} input:focus,select:focus,textarea:focus{border-color:var(--laranja);box-shadow:0 0 0 4px rgba(255,122,0,.1)}
+    .btn{border:0;border-radius:14px;padding:12px 15px;font-weight:900;cursor:pointer;background:var(--azul);color:#fff;display:inline-flex;align-items:center;gap:8px;justify-content:center}.btn:hover{filter:brightness(1.08)}.btn.orange{background:var(--laranja);color:#111827}.btn.ghost{background:#eef4fb;color:var(--azul);border:1px solid var(--borda)}.btn.red{background:var(--vermelho)}.btn.small{padding:8px 10px;border-radius:12px;font-size:12px}
+    table{width:100%;border-collapse:separate;border-spacing:0 10px} th{text-align:left;font-size:12px;text-transform:uppercase;color:#64748b;letter-spacing:.04em;padding:0 10px}td{background:#f8fbff;border-top:1px solid #e3ebf5;border-bottom:1px solid #e3ebf5;padding:12px 10px;font-size:14px}td:first-child{border-left:1px solid #e3ebf5;border-radius:14px 0 0 14px}td:last-child{border-right:1px solid #e3ebf5;border-radius:0 14px 14px 0}
+    .status{padding:6px 10px;border-radius:999px;font-weight:900;font-size:12px;display:inline-block}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}.info{background:#dbeafe;color:#1e40af}
+    .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at top left,rgba(255,122,0,.20),transparent 30%),linear-gradient(135deg,var(--azul),#071225)}.login .box{max-width:480px;width:100%;background:#fff;border-radius:28px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.35)}.login h1{margin:0;color:var(--azul);font-size:28px}.login p{color:var(--muted)}
+    .hidden{display:none!important}.actions{display:flex;gap:8px;flex-wrap:wrap}.muted{color:var(--muted)}.notice{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:12px;border-radius:16px;font-weight:700}.progress{height:13px;background:#e5edf7;border-radius:999px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,var(--laranja),var(--verde));border-radius:999px;width:0%}
+    #reportArea{background:#fff;color:#111;padding:24px}.report-cover{border-bottom:4px solid var(--laranja);padding-bottom:16px;margin-bottom:20px}.report-cover h1{color:var(--azul);margin:0}.report-table td,.report-table th{border:1px solid #ddd;border-radius:0!important;background:#fff}.report-table{border-collapse:collapse;border-spacing:0}
+    @media(max-width:1050px){.app{grid-template-columns:1fr}aside{position:relative;height:auto}.grid.cols-4,.grid.cols-3,.grid.cols-2,.form-grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}main{padding:14px}nav{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.side-card{display:none}}
+    @media print{aside,header,.no-print{display:none!important}.app{display:block}main{padding:0}.card{box-shadow:none;border:0}}
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login">
+    <div class="box">
+      <div class="brand" style="color:var(--azul)"><div class="logo">PIE</div><div><h1>PIE Digital NR-10</h1><small>Prontuário Elétrico Web</small></div></div>
+      <p>Entre ou crie sua conta para gerenciar clientes, documentos, inspeções, trabalhadores autorizados, EPIs/EPCs e plano de ação.</p>
+      <div class="notice">Antes de usar: configure seu Firebase no bloco <b>firebaseConfig</b> dentro deste arquivo.</div>
+      <form id="authForm" style="margin-top:16px">
+        <div><label>E-mail</label><input id="email" type="email" placeholder="seuemail@empresa.com" required></div>
+        <div><label>Senha</label><input id="password" type="password" minlength="6" placeholder="mínimo 6 caracteres" required></div>
+        <div class="actions"><button class="btn orange" type="button" id="btnLogin">Entrar</button><button class="btn ghost" type="button" id="btnRegister">Criar conta</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside>
+      <div class="brand"><div class="logo">PIE</div><div><h1>PIE Digital NR-10</h1><small>Gestão do Prontuário Elétrico</small></div></div>
+      <nav id="nav">
+        <button class="active" data-section="dashboard">📊 Dashboard</button>
+        <button data-section="clientes">🏢 Clientes</button>
+        <button data-section="documentos">📁 Documentos</button>
+        <button data-section="checklist">✅ Checklist NR-10</button>
+        <button data-section="inspecoes">📷 Inspeções</button>
+        <button data-section="acoes">🛠️ Plano de Ação</button>
+        <button data-section="trabalhadores">👷 Trabalhadores</button>
+        <button data-section="epis">🧤 EPIs/EPCs</button>
+        <button data-section="relatorios">📄 Relatórios</button>
+        <button data-section="config">⚙️ Firebase/Regras</button>
+      </nav>
+      <div class="side-card"><b>Rodapé padrão:</b><br>Desenvolvido por Joelson M. Mendes<br><br><b>Base:</b> NR-10, NBR 5410, SPDA/aterramento, RTI e evidências técnicas.</div>
+    </aside>
+    <main>
+      <header>
+        <div><h2 id="pageTitle">Dashboard</h2><p>SENAI HUB Inovação e Tecnologia • Sistema web para prontuário das instalações elétricas.</p></div>
+        <div class="userbar"><span class="pill" id="userEmail"></span><button class="btn ghost no-print" id="btnLogout">Sair</button></div>
+      </header>
+
+      <section id="dashboard" class="section active">
+        <div class="grid cols-4">
+          <div class="card kpi"><strong id="kpiClientes">0</strong><span>Clientes cadastrados</span></div>
+          <div class="card kpi"><strong id="kpiDocs">0</strong><span>Documentos anexados</span></div>
+          <div class="card kpi"><strong id="kpiPendencias">0</strong><span>Pendências abertas</span></div>
+          <div class="card kpi"><strong id="kpiConformidade">0%</strong><span>Conformidade média</span></div>
+        </div>
+        <div class="grid cols-2" style="margin-top:16px">
+          <div class="card"><div class="section-title"><h3>Conformidade geral</h3></div><div class="progress"><div id="barConf" class="bar"></div></div><p class="muted">Calculada com base em documentos, checklist e plano de ação.</p></div>
+          <div class="card"><div class="section-title"><h3>Distribuição de riscos</h3></div><canvas id="riskChart" height="130"></canvas></div>
+        </div>
+      </section>
+
+      <section id="clientes" class="section">
+        <div class="grid cols-2">
+          <div class="card"><div class="section-title"><h3>Cadastrar cliente</h3></div>
+            <form id="formCliente">
+              <div class="form-grid">
+                <div><label>Razão social</label><input name="razao" required></div><div><label>CNPJ</label><input name="cnpj"></div><div><label>Carga instalada kW</label><input name="carga" type="number" step="0.1"></div>
+                <div><label>Responsável legal</label><input name="responsavel"></div><div><label>Telefone</label><input name="telefone"></div><div><label>Cidade/UF</label><input name="cidade" value="Rio Branco/AC"></div>
+                <div><label>Tensão de entrada</label><input name="tensao" placeholder="127/220 V, 220/380 V..."></div><div><label>Possui subestação?</label><select name="subestacao"><option>Não</option><option>Sim</option></select></div><div><label>Possui sistema solar?</label><select name="solar"><option>Não</option><option>Sim</option></select></div>
+              </div>
+              <div><label>Endereço</label><input name="endereco"></div>
+              <button class="btn orange">Salvar cliente</button>
+            </form>
+          </div>
+          <div class="card"><div class="section-title"><h3>Clientes</h3></div><div id="listaClientes"></div></div>
+        </div>
+      </section>
+
+      <section id="documentos" class="section">
+        <div class="card"><div class="section-title"><h3>Gestão de documentos do PIE</h3></div>
+          <form id="formDoc">
+            <div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect" required></select></div><div><label>Tipo de documento</label><select name="tipo"><option>Diagrama unifilar atualizado</option><option>Projeto elétrico</option><option>Laudo de aterramento</option><option>Laudo de SPDA</option><option>RTI - Relatório Técnico de Inspeção</option><option>Procedimento de trabalho</option><option>Certificado NR-10</option><option>ART/TRT</option><option>Outro documento</option></select></div><div><label>Validade</label><input type="date" name="validade"></div></div>
+            <div class="form-grid"><div><label>Status</label><select name="status"><option>Válido</option><option>Pendente</option><option>Vencido</option><option>Em revisão</option></select></div><div><label>Link do arquivo</label><input name="link" placeholder="Cole link do Drive, Firebase Storage ou PDF"></div><div><label>Responsável técnico</label><input name="responsavelTecnico"></div></div>
+            <div><label>Observação</label><textarea name="obs"></textarea></div><button class="btn orange">Salvar documento</button>
+          </form>
+        </div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Documento</th><th>Status</th><th>Validade</th><th>Ações</th></tr></thead><tbody id="tbodyDocs"></tbody></table></div>
+      </section>
+
+      <section id="checklist" class="section">
+        <div class="card"><div class="section-title"><h3>Checklist inteligente NR-10</h3></div>
+          <form id="formChecklist"><div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect"></select></div><div><label>Item verificado</label><select name="item"><option>Diagrama unifilar atualizado</option><option>Quadros identificados</option><option>Sinalização de risco elétrico</option><option>Proteção contra contato acidental</option><option>Sistema de aterramento documentado</option><option>DR/DPS instalados onde aplicável</option><option>Procedimentos de trabalho disponíveis</option><option>Trabalhadores autorizados NR-10</option></select></div><div><label>Conformidade</label><select name="status"><option>Conforme</option><option>Parcial</option><option>Não conforme</option></select></div></div><div><label>Evidência / Observação</label><textarea name="obs"></textarea></div><button class="btn orange">Salvar checklist</button></form>
+        </div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Item</th><th>Status</th><th>Observação</th></tr></thead><tbody id="tbodyChecklist"></tbody></table></div>
+      </section>
+
+      <section id="inspecoes" class="section">
+        <div class="card"><div class="section-title"><h3>Inspeção de campo com evidências</h3></div>
+          <form id="formInspecao"><div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect"></select></div><div><label>Local</label><input name="local" placeholder="QGBT, subestação, sala elétrica..."></div><div><label>Grau de risco</label><select name="risco"><option>Baixo</option><option>Médio</option><option>Alto</option><option>Crítico</option></select></div></div><div><label>Não conformidade</label><textarea name="descricao" required></textarea></div><div><label>Recomendação técnica</label><textarea name="recomendacao"></textarea></div><div class="form-grid"><div><label>Foto/evidência - link</label><input name="foto" placeholder="Link da foto ou evidência"></div><div><label>Norma relacionada</label><input name="norma" placeholder="NR-10 / NBR 5410 / NBR 5419"></div><div><label>Status</label><select name="status"><option>Aberto</option><option>Em andamento</option><option>Corrigido</option><option>Validado</option></select></div></div><button class="btn orange">Salvar inspeção</button></form>
+        </div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Local</th><th>Risco</th><th>Não conformidade</th><th>Status</th></tr></thead><tbody id="tbodyInspecoes"></tbody></table></div>
+      </section>
+
+      <section id="acoes" class="section"><div class="card"><div class="section-title"><h3>Plano de ação e cronograma de adequação</h3></div><form id="formAcao"><div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect"></select></div><div><label>Prioridade</label><select name="prioridade"><option>Baixa</option><option>Média</option><option>Alta</option><option>Crítica</option></select></div><div><label>Prazo</label><input type="date" name="prazo"></div></div><div><label>Ação recomendada</label><textarea name="acao"></textarea></div><div class="form-grid"><div><label>Responsável</label><input name="responsavel"></div><div><label>Status</label><select name="status"><option>Aberto</option><option>Em andamento</option><option>Concluído</option><option>Atrasado</option></select></div><div><label>Vinculado à norma</label><input name="norma"></div></div><button class="btn orange">Salvar ação</button></form></div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Ação</th><th>Prioridade</th><th>Prazo</th><th>Status</th></tr></thead><tbody id="tbodyAcoes"></tbody></table></div></section>
+
+      <section id="trabalhadores" class="section"><div class="card"><div class="section-title"><h3>Trabalhadores autorizados NR-10</h3></div><form id="formTrab"><div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect"></select></div><div><label>Nome</label><input name="nome"></div><div><label>Função</label><input name="funcao"></div><div><label>Tipo de autorização</label><select name="tipo"><option>NR-10 Básico</option><option>NR-10 SEP</option><option>Qualificado</option><option>Habilitado</option><option>Capacitado</option></select></div><div><label>Validade do treinamento</label><input type="date" name="validade"></div><div><label>Status</label><select name="status"><option>Autorizado</option><option>Pendente</option><option>Vencido</option></select></div></div><div><label>Link certificado/ASO/autorização</label><input name="link"></div><button class="btn orange">Salvar trabalhador</button></form></div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Nome</th><th>Autorização</th><th>Validade</th><th>Status</th></tr></thead><tbody id="tbodyTrab"></tbody></table></div></section>
+
+      <section id="epis" class="section"><div class="card"><div class="section-title"><h3>Controle de EPIs, EPCs e ferramentas</h3></div><form id="formEpi"><div class="form-grid"><div><label>Cliente</label><select name="clienteId" class="clientesSelect"></select></div><div><label>Tipo</label><select name="tipo"><option>EPI</option><option>EPC</option><option>Ferramenta</option><option>Instrumento de medição</option></select></div><div><label>Nome</label><input name="nome" placeholder="Luva isolante, detector de tensão..."></div><div><label>CA/Certificado</label><input name="ca"></div><div><label>Validade/Teste</label><input type="date" name="validade"></div><div><label>Condição</label><select name="status"><option>Aprovado</option><option>Reprovado</option><option>Pendente</option><option>Vencido</option></select></div></div><button class="btn orange">Salvar item</button></form></div><div class="card" style="margin-top:16px"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Nome</th><th>Validade</th><th>Status</th></tr></thead><tbody id="tbodyEpis"></tbody></table></div></section>
+
+      <section id="relatorios" class="section"><div class="card no-print"><div class="section-title"><h3>Gerar relatório final do prontuário</h3></div><div class="form-grid"><div><label>Cliente</label><select id="relCliente" class="clientesSelect"></select></div><div><label>Responsável técnico</label><input id="relRT" placeholder="Nome, CREA/CFT"></div><div><label>ART/TRT</label><input id="relART" placeholder="Número da ART/TRT"></div></div><br><button class="btn orange" id="btnGerarRel">Gerar PDF do Prontuário</button></div><div class="card" style="margin-top:16px"><div id="reportArea"><div class="report-cover"><h1>Prontuário das Instalações Elétricas - PIE</h1><p><b>Base técnica:</b> NR-10 • NBR 5410 • NBR 5419 quando aplicável</p><p><b>Desenvolvido por:</b> Joelson M. Mendes</p></div><p>Selecione um cliente e clique em gerar PDF.</p></div></div></section>
+
+      <section id="config" class="section"><div class="card"><div class="section-title"><h3>Configuração Firebase e regras de segurança</h3></div><p class="muted">Cole sua configuração do Firebase no bloco <b>firebaseConfig</b> dentro do arquivo. Ative Authentication por e-mail/senha e crie o Firestore Database.</p><pre style="white-space:pre-wrap;background:#071225;color:#dbeafe;padding:16px;border-radius:16px;overflow:auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</pre></div></section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    // 1) COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE
+    const firebaseConfig = {
+      apiKey: "AIzaSyCEpFXJKRcB6cCcLhh0pfkBYHylvFnJXMk",
+      authDomain: "pie-acreplast.firebaseapp.com",
+      projectId: "pie-acreplast",
+      storageBucket: "pie-acreplast.firebasestorage.app",
+      messagingSenderId: "1055910465008",
+      appId: "1:1055910465008:web:c9f4016443b505c6856135"
+    };
+
+    const appFirebase = initializeApp(firebaseConfig);
+    const auth = getAuth(appFirebase);
+    const db = getFirestore(appFirebase);
+
+    const state = { uid:null, clientes:[], documentos:[], checklist:[], inspecoes:[], acoes:[], trabalhadores:[], epis:[] };
+    const $ = (s)=>document.querySelector(s); const $$=(s)=>[...document.querySelectorAll(s)];
+    const col = (name)=>collection(db, 'users', state.uid, name);
+    const badge = (v)=>{ const t=(v||'').toLowerCase(); let c=t.includes('conforme')||t.includes('válido')||t.includes('autorizado')||t.includes('aprovado')||t.includes('concluído')||t.includes('validado')?'ok':t.includes('pendente')||t.includes('parcial')||t.includes('médio')||t.includes('andamento')?'warn':t.includes('crítico')||t.includes('alto')||t.includes('vencido')||t.includes('não')||t.includes('atrasado')||t.includes('reprovado')?'bad':'info'; return `<span class="status ${c}">${v||'-'}</span>`};
+    const clientName = id => (state.clientes.find(c=>c.id===id)||{}).razao || 'Cliente não informado';
+    const formData = form => Object.fromEntries(new FormData(form).entries());
+    const save = async (form, name) => { const data=formData(form); await addDoc(col(name), {...data, createdAt:serverTimestamp()}); form.reset(); render(); alert('Registro salvo com sucesso.'); };
+    const del = async (name,id)=>{ if(confirm('Deseja excluir este registro?')) await deleteDoc(doc(db,'users',state.uid,name,id)); };
+
+    $('#btnLogin').onclick = ()=> signInWithEmailAndPassword(auth,$('#email').value,$('#password').value).catch(e=>alert(e.message));
+    $('#btnRegister').onclick = ()=> createUserWithEmailAndPassword(auth,$('#email').value,$('#password').value).catch(e=>alert(e.message));
+    $('#btnLogout').onclick = ()=> signOut(auth);
+
+    onAuthStateChanged(auth, user=>{
+      if(user){ state.uid=user.uid; $('#userEmail').textContent=user.email; $('#loginScreen').classList.add('hidden'); $('#app').classList.remove('hidden'); startListeners(); }
+      else { state.uid=null; $('#loginScreen').classList.remove('hidden'); $('#app').classList.add('hidden'); }
+    });
+
+    function listen(name){ onSnapshot(query(col(name), orderBy('createdAt','desc')), snap=>{ state[name]=snap.docs.map(d=>({id:d.id,...d.data()})); render(); }); }
+    function startListeners(){ ['clientes','documentos','checklist','inspecoes','acoes','trabalhadores','epis'].forEach(listen); }
+
+    $('#formCliente').onsubmit=e=>{e.preventDefault();save(e.target,'clientes')};
+    $('#formDoc').onsubmit=e=>{e.preventDefault();save(e.target,'documentos')};
+    $('#formChecklist').onsubmit=e=>{e.preventDefault();save(e.target,'checklist')};
+    $('#formInspecao').onsubmit=e=>{e.preventDefault();save(e.target,'inspecoes')};
+    $('#formAcao').onsubmit=e=>{e.preventDefault();save(e.target,'acoes')};
+    $('#formTrab').onsubmit=e=>{e.preventDefault();save(e.target,'trabalhadores')};
+    $('#formEpi').onsubmit=e=>{e.preventDefault();save(e.target,'epis')};
+
+    $$('#nav button').forEach(btn=>btn.onclick=()=>{ $$('#nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); $$('.section').forEach(s=>s.classList.remove('active')); $('#'+btn.dataset.section).classList.add('active'); $('#pageTitle').textContent=btn.textContent.replace(/[📊🏢📁✅📷🛠️👷🧤📄⚙️]/g,'').trim(); });
+
+    function render(){
+      const opts = state.clientes.map(c=>`<option value="${c.id}">${c.razao}</option>`).join('') || '<option value="">Cadastre um cliente primeiro</option>';
+      $$('.clientesSelect').forEach(s=>s.innerHTML=opts);
+      $('#kpiClientes').textContent=state.clientes.length; $('#kpiDocs').textContent=state.documentos.length;
+      const pend = [...state.acoes.filter(a=>!['Concluído','Validado'].includes(a.status)), ...state.documentos.filter(d=>['Pendente','Vencido'].includes(d.status))].length;
+      $('#kpiPendencias').textContent=pend;
+      const totalChecks = state.checklist.length || 1; const ok = state.checklist.filter(i=>i.status==='Conforme').length; const closed = state.acoes.filter(a=>a.status==='Concluído').length; const totalA = state.acoes.length || 1;
+      const conf = Math.round(((ok/totalChecks)*55 + (closed/totalA)*25 + (state.documentos.filter(d=>d.status==='Válido').length/(state.documentos.length||1))*20));
+      $('#kpiConformidade').textContent=conf+'%'; $('#barConf').style.width=conf+'%';
+      $('#listaClientes').innerHTML = state.clientes.map(c=>`<div style="border:1px solid #e5edf7;border-radius:16px;padding:12px;margin-bottom:10px"><b>${c.razao}</b><br><span class="muted">${c.cnpj||''} • ${c.cidade||''} • Carga: ${c.carga||0} kW</span><br>${Number(c.carga)>75?badge('PIE obrigatório'):badge('Avaliar obrigatoriedade')} <button class="btn small red" onclick="window.delReg('clientes','${c.id}')">Excluir</button></div>`).join('') || '<p class="muted">Nenhum cliente cadastrado.</p>';
+      $('#tbodyDocs').innerHTML=state.documentos.map(d=>`<tr><td>${clientName(d.clienteId)}</td><td>${d.tipo}</td><td>${badge(d.status)}</td><td>${d.validade||'-'}</td><td><div class="actions">${d.link?`<a class="btn small ghost" href="${d.link}" target="_blank">Abrir</a>`:''}<button class="btn small red" onclick="window.delReg('documentos','${d.id}')">Excluir</button></div></td></tr>`).join('');
+      $('#tbodyChecklist').innerHTML=state.checklist.map(i=>`<tr><td>${clientName(i.clienteId)}</td><td>${i.item}</td><td>${badge(i.status)}</td><td>${i.obs||'-'}</td></tr>`).join('');
+      $('#tbodyInspecoes').innerHTML=state.inspecoes.map(i=>`<tr><td>${clientName(i.clienteId)}</td><td>${i.local||'-'}</td><td>${badge(i.risco)}</td><td>${i.descricao||'-'}</td><td>${badge(i.status)}</td></tr>`).join('');
+      $('#tbodyAcoes').innerHTML=state.acoes.map(a=>`<tr><td>${clientName(a.clienteId)}</td><td>${a.acao||'-'}</td><td>${badge(a.prioridade)}</td><td>${a.prazo||'-'}</td><td>${badge(a.status)}</td></tr>`).join('');
+      $('#tbodyTrab').innerHTML=state.trabalhadores.map(t=>`<tr><td>${clientName(t.clienteId)}</td><td>${t.nome||'-'}</td><td>${t.tipo||'-'}</td><td>${t.validade||'-'}</td><td>${badge(t.status)}</td></tr>`).join('');
+      $('#tbodyEpis').innerHTML=state.epis.map(e=>`<tr><td>${clientName(e.clienteId)}</td><td>${e.tipo||'-'}</td><td>${e.nome||'-'}</td><td>${e.validade||'-'}</td><td>${badge(e.status)}</td></tr>`).join('');
+      drawChart();
+    }
+    window.delReg = del;
+    let chart;
+    function drawChart(){ const counts = ['Baixo','Médio','Alto','Crítico'].map(r=>state.inspecoes.filter(i=>i.risco===r).length); const ctx=$('#riskChart'); if(!ctx) return; if(chart) chart.destroy(); chart=new Chart(ctx,{type:'doughnut',data:{labels:['Baixo','Médio','Alto','Crítico'],datasets:[{data:counts}]},options:{plugins:{legend:{position:'bottom'}}}}); }
+
+    $('#btnGerarRel').onclick = ()=>{
+      const id=$('#relCliente').value; const c=state.clientes.find(x=>x.id===id); if(!c){alert('Selecione um cliente.');return;}
+      const docs=state.documentos.filter(x=>x.clienteId===id), checks=state.checklist.filter(x=>x.clienteId===id), insp=state.inspecoes.filter(x=>x.clienteId===id), acoes=state.acoes.filter(x=>x.clienteId===id), trab=state.trabalhadores.filter(x=>x.clienteId===id), epis=state.epis.filter(x=>x.clienteId===id);
+      $('#reportArea').innerHTML = `<div class="report-cover"><h1>Prontuário das Instalações Elétricas - PIE</h1><p><b>Cliente:</b> ${c.razao}</p><p><b>CNPJ:</b> ${c.cnpj||'-'} • <b>Cidade:</b> ${c.cidade||'-'} • <b>Carga instalada:</b> ${c.carga||'-'} kW</p><p><b>Responsável técnico:</b> ${$('#relRT').value||'-'} • <b>ART/TRT:</b> ${$('#relART').value||'-'}</p><p><b>Desenvolvido por:</b> Joelson M. Mendes</p></div>
+      <h2>1. Caracterização da instalação</h2><p>Endereço: ${c.endereco||'-'}<br>Tensão de entrada: ${c.tensao||'-'}<br>Subestação: ${c.subestacao||'-'}<br>Sistema solar: ${c.solar||'-'}</p>
+      <h2>2. Documentos do prontuário</h2>${table(['Documento','Status','Validade','Responsável'],docs.map(d=>[d.tipo,d.status,d.validade||'-',d.responsavelTecnico||'-']))}
+      <h2>3. Checklist NR-10</h2>${table(['Item','Status','Observação'],checks.map(i=>[i.item,i.status,i.obs||'-']))}
+      <h2>4. Relatório de inspeção técnica</h2>${table(['Local','Risco','Não conformidade','Recomendação','Status'],insp.map(i=>[i.local||'-',i.risco,i.descricao||'-',i.recomendacao||'-',i.status]))}
+      <h2>5. Plano de ação e cronograma</h2>${table(['Ação','Prioridade','Prazo','Responsável','Status'],acoes.map(a=>[a.acao||'-',a.prioridade,a.prazo||'-',a.responsavel||'-',a.status]))}
+      <h2>6. Trabalhadores autorizados</h2>${table(['Nome','Função','Autorização','Validade','Status'],trab.map(t=>[t.nome||'-',t.funcao||'-',t.tipo,t.validade||'-',t.status]))}
+      <h2>7. EPIs, EPCs e ferramentas</h2>${table(['Tipo','Nome','CA/Certificado','Validade','Status'],epis.map(e=>[e.tipo,e.nome,e.ca||'-',e.validade||'-',e.status]))}
+      <h2>8. Observação técnica</h2><p>Este relatório organiza as evidências e registros do Prontuário das Instalações Elétricas. A validação final deve ser realizada por profissional legalmente habilitado, com emissão de ART ou TRT quando aplicável.</p>`;
+      html2pdf().set({margin:10,filename:`PIE_${c.razao.replace(/\W+/g,'_')}.pdf`,image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from($('#reportArea')).save();
+    };
+    const table=(heads,rows)=>`<table class="report-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${(rows.length?rows:[heads.map(()=>'-')]).map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  </script>
+</body>
+</html>
